@@ -14,7 +14,8 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: YOUR_DOCKERHUB_USERNAME/practice-frontend:latest
+        image: parthghule/practice-frontend:latest
+        imagePullPolicy: Never
         ports:
         - containerPort: 80
 ---

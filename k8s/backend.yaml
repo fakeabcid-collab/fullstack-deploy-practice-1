@@ -14,7 +14,8 @@ spec:
     spec:
       containers:
       - name: backend
-        image: YOUR_DOCKERHUB_USERNAME/practice-backend:latest
+        image: parthghule/practice-backend:latest
+        imagePullPolicy: Never
         envFrom:
         - configMapRef:
             name: app-config
