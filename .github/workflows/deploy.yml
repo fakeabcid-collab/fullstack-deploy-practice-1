@@ -1,4 +1,4 @@
-name: CI/CD Pipeline (Build + Optional EC2 Deploy)
+name: Build to GHCR & Deploy to EC2 K3s
 
 on:
   push:
@@ -11,35 +11,40 @@ on:
         default: 'false'
         type: boolean
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
-  # Job 1: CI - नेहमी चालेल (Build & Push to Docker Hub)
+  # Job 1: CI - Build & Push to GHCR
   build-and-push:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Login to Docker Hub
+      - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build & Push Spring Boot Backend
         uses: docker/build-push-action@v5
         with:
           context: ./backend
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/practice-backend:latest
+          tags: ghcr.io/${{ github.repository_owner }}/practice-backend:latest
 
       - name: Build & Push Nginx Frontend
         uses: docker/build-push-action@v5
         with:
           context: ./frontend
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/practice-frontend:latest
+          tags: ghcr.io/${{ github.repository_owner }}/practice-frontend:latest
 
-  # Job 2: CD - फक्त तू 'deploy_to_ec2 = true' निवडल्यावरच चालेल
+  # Job 2: CD - EC2 k3s वर डिप्लॉय (फक्त deploy_to_ec2 = true असताना)
   deploy-to-ec2:
     needs: build-and-push
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_to_ec2 == true }}

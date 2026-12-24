@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: parthghule/practice-frontend:latest
+        image: ghcr.io/parthghule/practice-frontend:latest
         imagePullPolicy: Always
         ports:
         - containerPort: 80
