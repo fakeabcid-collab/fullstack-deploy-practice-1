@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><title>K8s 3-Tier Practice</title></head>
+<body>
+  <h1>Welcome to K8s 3-Tier App</h1>
+  <button onclick="checkDB()">Check DB Connection</button>
+  <p id="result"></p>
+  <script>
+    async function checkDB() {
+      const res = await fetch('/api/health');
+      const data = await res.json();
+      document.getElementById('result').innerText = data.message;
+    }
+  </script>
+</body>
+</html>
