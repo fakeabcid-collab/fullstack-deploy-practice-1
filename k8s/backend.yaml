@@ -15,7 +15,7 @@ spec:
       containers:
       - name: backend
         image: parthghule/practice-backend:latest
-        imagePullPolicy: Never
+        imagePullPolicy: Always
         envFrom:
         - configMapRef:
             name: app-config

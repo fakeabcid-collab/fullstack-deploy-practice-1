@@ -15,7 +15,7 @@ spec:
       containers:
       - name: frontend
         image: parthghule/practice-frontend:latest
-        imagePullPolicy: Never
+        imagePullPolicy: Always
         ports:
         - containerPort: 80
 ---

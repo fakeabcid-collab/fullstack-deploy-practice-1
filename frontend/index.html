@@ -1,16 +1,249 @@
 <!DOCTYPE html>
-<html>
-<head><title>K8s 3-Tier Practice</title></head>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>K8s User Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: #0f172a;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            color: #334155;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .health-btn {
+            margin-top: 12px;
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .health-btn:hover {
+            background: #cbd5e1;
+        }
+
+        #result {
+            margin-top: 15px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .footer {
+            margin-top: 22px;
+            color: #64748b;
+            font-size: 12px;
+            text-align: center;
+        }
+    </style>
+</head>
+
 <body>
-  <h1>Welcome to K8s 3-Tier App</h1>
-  <button onclick="checkDB()">Check DB Connection</button>
-  <p id="result"></p>
-  <script>
+
+<div class="container">
+
+    <span class="badge">K8s 3-Tier Application</span>
+
+    <h1>Create Account</h1>
+
+    <p class="subtitle">
+        Register your account to the user portal.
+    </p>
+
+    <form id="registerForm">
+
+        <label for="name">Full Name</label>
+        <input type="text" id="name"
+               placeholder="Enter your full name"
+               maxlength="100" required>
+
+        <label for="username">Username</label>
+        <input type="text" id="username"
+               placeholder="Enter your username"
+               maxlength="100" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password"
+               placeholder="Enter your password"
+               minlength="8"
+               autocomplete="new-password" required>
+
+        <button type="submit" id="registerBtn">
+            Register
+        </button>
+
+    </form>
+
+    <button class="health-btn" onclick="checkDB()">
+        Check DB Connection
+    </button>
+
+    <p id="result" role="status"></p>
+
+    <div class="footer">
+        Spring Boot | MySQL | Kubernetes
+    </div>
+
+</div>
+
+<script>
+
+    const form = document.getElementById("registerForm");
+    const result = document.getElementById("result");
+    const button = document.getElementById("registerBtn");
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const user = {
+            name: document.getElementById("name").value,
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value
+        };
+
+        button.disabled = true;
+        button.innerText = "Registering...";
+        result.innerText = "";
+
+        try {
+
+            const response = await fetch("/api/users/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(user)
+            });
+
+            const data = await response.json();
+
+            result.innerText = data.message;
+
+            if (response.ok) {
+                result.style.color = "green";
+                form.reset();
+            } else {
+                result.style.color = "red";
+            }
+
+        } catch (error) {
+
+            result.style.color = "red";
+            result.innerText = "Backend connection failed";
+
+        } finally {
+
+            button.disabled = false;
+            button.innerText = "Register";
+        }
+    });
+
     async function checkDB() {
-      const res = await fetch('/api/health');
-      const data = await res.json();
-      document.getElementById('result').innerText = data.message;
+
+        try {
+
+            const response = await fetch("/api/health");
+            const data = await response.json();
+
+            result.innerText = data.message;
+            result.style.color =
+                data.status === "ok" ? "green" : "red";
+
+        } catch (error) {
+
+            result.innerText = "Connection failed";
+            result.style.color = "red";
+        }
     }
-  </script>
+
+</script>
+
 </body>
 </html>
